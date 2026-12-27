@@ -58,7 +58,7 @@
     "authSessionClosedNormally": "会话正常关闭。",
     "authSessionClosedReason": "原因：",
     "authSessionClosedUnexpected": "连接意外中断。",
-    "authSessionNoticeText": "此 VNC 会话是临时的，如果 10 分钟无活动或点击保存后将自动关闭。",
+    "authSessionNoticeText": "此 VNC 会话是临时的，如果 10 分钟无活动或点击保存后将自动关闭。可按 Ctrl+V（Mac 为 Cmd+V）将本机剪贴板内容粘贴到远程输入框。",
     "authSessionNoticeTitle": "会话提示",
     "authStartVncFailed": "启动 VNC 会话失败",
     "authStartVncFailedDetail": "此功能需要安装了 <code>Xvfb</code>、<code>x11vnc</code> 和 <code>websockify</code> 的 Linux 系统。",

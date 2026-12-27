@@ -58,7 +58,7 @@
     "authSessionClosedNormally": "Session closed normally.",
     "authSessionClosedReason": "Reason:",
     "authSessionClosedUnexpected": "Connection dropped unexpectedly.",
-    "authSessionNoticeText": "This VNC session is temporary and will automatically close after 10 minutes of inactivity or after saving.",
+    "authSessionNoticeText": "This VNC session is temporary and will automatically close after 10 minutes of inactivity or after saving. Press Ctrl+V (Cmd+V on Mac) to paste your local clipboard into the focused remote field.",
     "authSessionNoticeTitle": "Session Notice",
     "authStartVncFailed": "Failed to start VNC session",
     "authStartVncFailedDetail": "This feature requires Linux with <code>Xvfb</code>, <code>x11vnc</code>, and <code>websockify</code> installed.",

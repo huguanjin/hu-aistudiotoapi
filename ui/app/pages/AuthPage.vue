@@ -579,6 +579,22 @@ const sendEnter = () => {
     rfb.value.sendKey(0xff0d, "Enter", false);
 };
 
+const toKeysym = char => {
+    if (char === "\n") return 0xff0d;
+    if (char === "\t") return 0xff09;
+    const codePoint = char.codePointAt(0);
+    // X11 keysyms match Latin-1 code points; other characters use the Unicode keysym range
+    return codePoint <= 0xff ? codePoint : 0x01000000 + codePoint;
+};
+
+const typeText = text => {
+    for (const char of text.replace(/\r\n?/g, "\n")) {
+        const keysym = toKeysym(char);
+        rfb.value.sendKey(keysym, char, true);
+        rfb.value.sendKey(keysym, char, false);
+    }
+};
+
 const sendText = () => {
     if (!ensureConnected()) {
         return;
@@ -587,14 +603,36 @@ const sendText = () => {
     if (!text) {
         return;
     }
-    for (let i = 0; i < text.length; i++) {
-        const char = text[i];
-        const code = char.charCodeAt(0);
-        rfb.value.sendKey(code, char, true);
-        rfb.value.sendKey(code, char, false);
-    }
+    typeText(text);
     textInput.value = "";
     showTextDialog.value = false;
+};
+
+// Local inputs (text dialog, account name prompt) keep the browser's native paste
+const isRemotePasteTarget = target =>
+    isConnected.value && !showTextDialog.value && !target.closest?.("input, textarea, [contenteditable]");
+
+const handlePasteShortcut = event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v" && isRemotePasteTarget(event.target)) {
+        // Hide the shortcut from noVNC, which would otherwise cancel the browser's paste event
+        event.stopPropagation();
+    }
+};
+
+const handlePaste = event => {
+    if (!isRemotePasteTarget(event.target)) {
+        return;
+    }
+    const text = event.clipboardData?.getData("text/plain");
+    if (!text) {
+        return;
+    }
+    event.preventDefault();
+    // The remote side already received the modifier press; release it so the text isn't read as shortcuts
+    [0xffe3, 0xffe4, 0xffe7, 0xffe8, 0xffe9, 0xffea, 0xffeb, 0xffec].forEach(keysym => {
+        rfb.value.sendKey(keysym, null, false);
+    });
+    typeText(text);
 };
 
 const setStatus = ({ title, detail = "", tone = "info", reload = false }) => {
@@ -627,10 +665,14 @@ onMounted(() => {
         showIntroDialog.value = true;
     }
     window.addEventListener("unload", cleanupSession);
+    window.addEventListener("keydown", handlePasteShortcut, true);
+    window.addEventListener("paste", handlePaste);
 });
 
 onBeforeUnmount(() => {
     window.removeEventListener("unload", cleanupSession);
+    window.removeEventListener("keydown", handlePasteShortcut, true);
+    window.removeEventListener("paste", handlePaste);
 });
 </script>
 
